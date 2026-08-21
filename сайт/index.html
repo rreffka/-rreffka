@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Тьма: Последняя ночь</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #020202;
+    color: #eeeeee;
+    font-family: Arial, sans-serif;
+}
+
+#game {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: radial-gradient(circle, #210606, #050505 60%, #000000);
+}
+
+.box {
+    width: 900px;
+    max-width: 100%;
+    min-height: 600px;
+    padding: 35px;
+    background: #080808;
+    border: 1px solid #4b0000;
+    box-shadow: 0 0 40px rgba(150, 0, 0, 0.25);
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    text-align: center;
+    color: #d00000;
+    font-size: 64px;
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px #800000;
+}
+
+h2 {
+    text-align: center;
+    color: #d00000;
+}
+
+.intro {
+    max-width: 650px;
+    margin: 30px auto;
+    text-align: center;
+    color: #bbbbbb;
+    line-height: 1.8;
+    font-size: 18px;
+}
+
+.danger {
+    color: #ff2020;
+    font-weight: bold;
+}
+
+.good {
+    color: #55cc66;
+    font-weight: bold;
+}
+
+.status {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+    background: #111111;
+    border-bottom: 1px solid #400000;
+    color: #aaaaaa;
+}
+
+.location {
+    color: #e00000;
+}
+
+.story {
+    min-height: 180px;
+    padding: 25px;
+    margin-bottom: 20px;
+    background: #0d0d0d;
+    border-left: 3px solid #800000;
+    color: #cccccc;
+    line-height: 1.8;
+}
+
+button {
+    width: 100%;
+    max-width: 550px;
+    display: block;
+    margin: 12px auto;
+    padding: 15px;
+    background: #570000;
+    border: 1px solid #9a0000;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #a00000;
+    box-shadow: 0 0 15px #700000;
+}
+
+.inventory {
+    padding: 15px;
+    margin-top: 20px;
+    background: #101010;
+    color: #999999;
+}
+
+.monster {
+    text-align: center;
+    font-size: 90px;
+    color: #c00000;
+    text-shadow: 0 0 30px red;
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 40px;
+    }
+
+    .box {
+        padding: 20px;
+    }
+
+    .status {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div class="box">
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+
+<div id="menu">
+
+<h1>ТЬМА</h1>
+
+<div class="intro">
+
+<p><strong>ПОСЛЕДНЯЯ НОЧЬ</strong></p>
+
+<p>
+Ты просыпаешься в старом заброшенном доме.
+</p>
+
+<p>
+Электричества нет.
+Телефон не работает.
+Дверь заперта.
+</p>
+
+<p>
+Где-то наверху раздаётся тяжёлый шаг.
+</p>
+
+<p class="danger">
+Ты точно здесь не один.
+</p>
+
+<button id="startButton">НАЧАТЬ ИГРУ</button>
+
+</div>
+
+</div>
+
+
+<!-- ИГРА -->
+
+<div id="gameScreen" class="hidden">
+
+<div class="status">
+
+<div>
+Место:
+<span id="location" class="location">Прихожая</span>
+</div>
+
+<div>
+Страх:
+<span id="fear">0</span>%
+</div>
+
+</div>
+
+
+<div id="story" class="story"></div>
+
+
+<div id="actions"></div>
+
+
+<div class="inventory">
+
+<strong>Инвентарь:</strong>
+
+<div id="inventoryText">
+Пусто
+</div>
+
+</div>
+
+</div>
+
+
+<!-- КОНЦОВКА -->
+
+<div id="ending" class="hidden">
+
+<h1 id="endingTitle"></h1>
+
+<div id="endingText" class="story"></div>
+
+<button id="restartButton">
+ИГРАТЬ СНОВА
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+var state = {
+    location: "Прихожая",
+    fear: 0,
+    key: false,
+    flashlight: false,
+    note: false,
+    generator: false
+};
+
+
+var menu = document.getElementById("menu");
+var gameScreen = document.getElementById("gameScreen");
+var ending = document.getElementById("ending");
+
+var story = document.getElementById("story");
+var actions = document.getElementById("actions");
+
+var locationText = document.getElementById("location");
+var fearText = document.getElementById("fear");
+var inventoryText = document.getElementById("inventoryText");
+
+
+document.getElementById("startButton").addEventListener("click", startGame);
+
+document.getElementById("restartButton").addEventListener("click", function() {
+    location.reload();
+});
+
+
+function startGame() {
+
+    menu.classList.add("hidden");
+
+    gameScreen.classList.remove("hidden");
+
+    showLocation("Прихожая");
+}
+
+
+function updateStatus() {
+
+    locationText.textContent = state.location;
+
+    fearText.textContent = state.fear;
+
+    var items = [];
+
+    if (state.key) {
+        items.push("🔑 Ключ");
+    }
+
+    if (state.flashlight) {
+        items.push("🔦 Фонарик");
+    }
+
+    if (state.note) {
+        items.push("📜 Записка");
+    }
+
+    if (items.length === 0) {
+        inventoryText.textContent = "Пусто";
+    } else {
+        inventoryText.textContent = items.join(" | ");
+    }
+}
+
+
+function addFear(number) {
+
+    state.fear += number;
+
+    if (state.fear > 100) {
+        state.fear = 100;
+    }
+
+    updateStatus();
+
+    if (state.fear >= 100) {
+        loseGame();
+    }
+}
+
+
+function clearActions() {
+
+    actions.innerHTML = "";
+}
+
+
+function addButton(text, functionToRun) {
+
+    var button = document.createElement("button");
+
+    button.textContent = text;
+
+    button.addEventListener("click", functionToRun);
+
+    actions.appendChild(button);
+}
+
+
+function showLocation(name) {
+
+    state.location = name;
+
+    updateStatus();
+
+    clearActions();
+
+
+    if (name === "Прихожая") {
+
+        story.innerHTML =
+            "Ты стоишь в тёмной прихожей.<br><br>" +
+            "Перед тобой входная дверь. Она заперта.<br><br>" +
+            "Справа находится кухня.<br>" +
+            "Лестница ведёт на второй этаж.<br><br>" +
+            "<span class='danger'>Из глубины дома доносится странный звук...</span>";
+
+        addButton("Пойти на кухню", function() {
+            addFear(4);
+            showLocation("Кухня");
+        });
+
+        addButton("Подняться наверх", function() {
+            addFear(8);
+            showLocation("Второй этаж");
+        });
+
+        addButton("Осмотреть зеркало", inspectMirror);
+
+        addButton("Попробовать открыть входную дверь", escape);
+
+    }
+
+
+    else if (name === "Кухня") {
+
+        story.innerHTML =
+            "Ты заходишь на старую кухню.<br><br>" +
+            "На столе лежит что-то похожее на записку.<br>" +
+            "В шкафу может быть полезный предмет.<br><br>" +
+            "В углу находится дверь в подвал.";
+
+        addButton("Осмотреть стол", findNote);
+
+        addButton("Открыть шкаф", findFlashlight);
+
+        addButton("Идти в подвал", function() {
+
+            if (state.key) {
+                addFear(7);
+                showLocation("Подвал");
+            } else {
+                story.innerHTML =
+                    "Дверь в подвал заперта.<br><br>" +
+                    "<span class='danger'>Нужен ключ.</span>";
+
+                clearActions();
+
+                addButton("Искать ключ", findKey);
+
+                addButton("Вернуться", function() {
+                    showLocation("Кухня");
+                });
+            }
+
+        });
+
+        addButton("Вернуться в прихожую", function() {
+            showLocation("Прихожая");
+        });
+
+    }
+
+
+    else if (name === "Второй этаж") {
+
+        story.innerHTML =
+            "Ты поднимаешься на второй этаж.<br><br>" +
+            "Коридор почти полностью погружён во тьму.<br><br>" +
+            "Перед тобой спальня и детская комната.<br><br>" +
+            "<span class='danger'>Из дальней комнаты слышится дыхание.</span>";
+
+        addButton("Войти в спальню", bedroom);
+
+        addButton("Войти в детскую", childrenRoom);
+
+        addButton("Идти по коридору", corridor);
+
+        addButton("Спуститься вниз", function() {
+            showLocation("Прихожая");
+        });
+
+    }
+
+
+    else if (name === "Подвал") {
+
+        story.innerHTML =
+            "Ты спускаешься в холодный подвал.<br><br>" +
+            "В центре стоит старый генератор.<br><br>" +
+            "На полу видны свежие следы.<br><br>" +
+            "<span class='danger'>Они ведут к лестнице.</span>";
+
+        addButton("Запустить генератор", startGenerator);
+
+        addButton("Осмотреть подвал", searchBasement);
+
+        addButton("Вернуться на кухню", function() {
+            showLocation("Кухня");
+        });
+
+    }
+}
+
+
+function inspectMirror() {
+
+    addFear(12);
+
+    story.innerHTML =
+        "Ты подходишь к старому зеркалу.<br><br>" +
+        "Сначала ты видишь своё отражение.<br><br>" +
+        "Но затем замечаешь кое-что странное.<br><br>" +
+        "<span class='danger'>Отражение смотрит не на тебя.</span><br><br>" +
+        "Оно смотрит тебе за спину.";
+
+    clearActions();
+
+    addButton("Обернуться", function() {
+        addFear(20);
+        monsterEncounter();
+    });
+
+    addButton("Не оборачиваться", function() {
+        showLocation("Прихожая");
+    });
+}
+
+
+function findNote() {
+
+    if (!state.note) {
+
+        state.note = true;
+
+        story.innerHTML =
+            "Ты находишь старую записку.<br><br>" +
+            "<span class='danger'>" +
+            "«Если услышишь три стука — не открывай дверь.»" +
+            "</span>";
+
+    } else {
+
+        story.innerHTML =
+            "Ты снова осматриваешь стол.<br><br>" +
+            "Здесь больше ничего нет.";
+    }
+
+    updateStatus();
+
+    clearActions();
+
+    addButton("Вернуться", function() {
+        showLocation("Кухня");
+    });
+}
+
+
+function findFlashlight() {
+
+    if (!state.flashlight) {
+
+        state.flashlight = true;
+
+        story.innerHTML =
+            "В старом шкафу ты находишь фонарик.<br><br>" +
+            "<span class='good'>🔦 Фонарик получен!</span>";
+
+    } else {
+
+        story.innerHTML =
+            "В шкафу больше ничего нет.";
+    }
+
+    updateStatus();
+
+    clearActions();
+
+    addButton("Вернуться", function() {
+        showLocation("Кухня");
+    });
+}
+
+
+function findKey() {
+
+    if (!state.key) {
+
+        state.key = true;
+
+        story.innerHTML =
+            "Под старой коробкой ты находишь ржавый ключ.<br><br>" +
+            "<span class='good'>🔑 Ключ получен!</span>";
+
+    } else {
+
+        story.innerHTML =
+            "Ты уже нашёл ключ.";
+    }
+
+    updateStatus();
+
+    clearActions();
+
+    addButton("Открыть подвал", function() {
+        showLocation("Подвал");
+    });
+
+    addButton("Вернуться на кухню", function() {
+        showLocation("Кухня");
+    });
+}
+
+
+function startGenerator() {
+
+    if (!state.generator) {
+
+        state.generator = true;
+
+        addFear(15);
+
+        story.innerHTML =
+            "Ты включаешь генератор.<br><br>" +
+            "Двигатель начинает громко работать.<br><br>" +
+            "В доме появляется свет.<br><br>" +
+            "<span class='danger'>" +
+            "Но вместе с этим ты слышишь шаги наверху."
+            + "</span>";
+
+    } else {
+
+        story.innerHTML =
+            "Генератор уже работает.";
+    }
+
+    clearActions();
+
+    addButton("Подняться наверх", function() {
+        showLocation("Второй этаж");
+    });
+
+    addButton("Вернуться на кухню", function() {
+        showLocation("Кухня");
+    });
+}
+
+
+function searchBasement() {
+
+    addFear(8);
+
+    story.innerHTML =
+        "Ты осматриваешь стены подвала.<br><br>" +
+        "На бетоне кто-то выцарапал множество символов.<br><br>" +
+        "<span class='danger'>" +
+        "«ОН НЕ ЛЮБИТ СВЕТ»"
+        + "</span>";
+
+    clearActions();
+
+    addButton("Вернуться", function() {
+        showLocation("Подвал");
+    });
+}
+
+
+function bedroom() {
+
+    addFear(8);
+
+    story.innerHTML =
+        "В спальне стоит старая кровать.<br><br>" +
+        "На стене висит фотография дома.<br><br>" +
+        "Ты присматриваешься.<br><br>" +
+        "На фотографии возле окна стоит человек.<br><br>" +
+        "<span class='danger'>" +
+        "Но на самом деле окно сейчас пустое."
+        + "</span>";
+
+    clearActions();
+
+    addButton("Выйти", function() {
+        showLocation("Второй этаж");
+    });
+}
+
+
+function childrenRoom() {
+
+    addFear(15);
+
+    story.innerHTML =
+        "Ты входишь в детскую комнату.<br><br>" +
+        "На полу лежит старый игрушечный медведь.<br><br>" +
+        "Ты проходишь мимо него.<br><br>" +
+        "<span class='danger'>" +
+        "Медведь медленно поворачивает голову."
+        + "</span>";
+
+    clearActions();
+
+    addButton("Убежать", function() {
+        showLocation("Второй этаж");
+    });
+
+    addButton("Подойти к медведю", monsterEncounter);
+}
+
+
+function corridor() {
+
+    addFear(10);
+
+    story.innerHTML =
+        "Ты идёшь по длинному коридору.<br><br>" +
+        "Свет начинает мигать.<br><br>" +
+        "Затем ты слышишь:<br><br>" +
+        "<span class='danger'>ТУК... ТУК... ТУК...</span><br><br>" +
+        "Кто-то стучит в дверь.";
+
+    clearActions();
+
+    addButton("Открыть дверь", function() {
+
+        if (state.note) {
+            goodEnding();
+        } else {
+            monsterEncounter();
+        }
+
+    });
+
+    addButton("Бежать", function() {
+        showLocation("Второй этаж");
+    });
+}
+
+
+function monsterEncounter() {
+
+    story.innerHTML =
+        "<div class='monster'>👁️</div>" +
+        "<br>" +
+        "<span class='danger'>ТЫ НЕ ОДИН.</span><br><br>" +
+        "В темноте появляется высокий силуэт.<br>" +
+        "Он медленно идёт к тебе.";
+
+    clearActions();
+
+    addButton("Бежать", function() {
+        addFear(20);
+        showLocation("Прихожая");
+    });
+
+    addButton("Спрятаться", hide);
+}
+
+
+function hide() {
+
+    story.innerHTML =
+        "Ты быстро прячешься.<br><br>" +
+        "Шаги приближаются.<br><br>" +
+        "Одна секунда...<br>" +
+        "Две...<br>" +
+        "Три...<br><br>" +
+        "<span class='good'>" +
+        "Шаги удаляются."
+        + "</span>";
+
+    clearActions();
+
+    addButton("Продолжить", function() {
+        showLocation("Прихожая");
+    });
+}
+
+
+function escape() {
+
+    if (state.key && state.generator) {
+
+        goodEnding();
+
+    } else {
+
+        story.innerHTML =
+            "Ты дёргаешь ручку.<br><br>" +
+            "Дверь не открывается.<br><br>" +
+            "Кажется, тебе нужен ключ и электричество.";
+
+        addFear(5);
+
+        clearActions();
+
+        addButton("Вернуться", function() {
+            showLocation("Прихожая");
+        });
+    }
+}
+
+
+function goodEnding() {
+
+    gameScreen.classList.add("hidden");
+
+    ending.classList.remove("hidden");
+
+    document.getElementById("endingTitle").textContent =
+        "ТЫ ВЫБРАЛСЯ";
+
+    document.getElementById("endingText").innerHTML =
+        "Ты открываешь дверь и выбегаешь из дома.<br><br>" +
+        "На улице уже светает.<br><br>" +
+        "Ты оборачиваешься.<br><br>" +
+        "В окне второго этажа стоит силуэт.<br><br>" +
+        "<span class='danger'>" +
+        "Он смотрит прямо на тебя."
+        + "</span><br><br>" +
+        "<strong>КОНЦОВКА: ПОБЕГ</strong>";
+}
+
+
+function loseGame() {
+
+    gameScreen.classList.add("hidden");
+
+    ending.classList.remove("hidden");
+
+    document.getElementById("endingTitle").textContent =
+        "ТЬМА ПОБЕДИЛА";
+
+    document.getElementById("endingText").innerHTML =
+        "<div class='monster'>👁️</div>" +
+        "<br>" +
+        "Страх становится слишком сильным.<br><br>" +
+        "Ты слышишь дыхание прямо за спиной.<br><br>" +
+        "<span class='danger'>" +
+        "Последнее, что ты видишь — два глаза в темноте."
+        + "</span><br><br>" +
+        "<strong>КОНЦОВКА: ТЬМА</strong>";
+}
+
+</script>
+
+</body>
+</html>

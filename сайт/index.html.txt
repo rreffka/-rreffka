@@ -1,0 +1,170 @@
+s<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Тьма: Последняя ночь</title>
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #080808;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .main {
+            min-height: 100vh;
+            text-align: center;
+            padding-top: 150px;
+
+            background: linear-gradient(
+                rgba(0, 0, 0, 0.7),
+                rgba(30, 0, 0, 0.9)
+            );
+        }
+
+        h1 {
+            font-size: 70px;
+            color: #d00000;
+            margin-bottom: 10px;
+        }
+
+        .text {
+            color: #cccccc;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background-color: #a00000;
+            color: white;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e00000;
+        }
+
+        .about {
+            padding: 70px 20px;
+            text-align: center;
+            background-color: #0d0d0d;
+        }
+
+        .about h2 {
+            color: #d00000;
+            font-size: 35px;
+        }
+
+        .about p {
+            max-width: 700px;
+            margin: 20px auto;
+            color: #aaaaaa;
+            line-height: 1.7;
+        }
+
+        .monster {
+            padding: 70px 20px;
+            text-align: center;
+        }
+
+        .monster h2 {
+            color: #d00000;
+        }
+
+        .monster p {
+            color: #999999;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            background-color: #030303;
+            color: #555555;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 45px;
+            }
+
+            .main {
+                padding-top: 120px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="main">
+
+        <h1>ТЬМА</h1>
+
+        <p class="text">
+            Последняя ночь начинается сейчас...
+            Ты оказался в старом заброшенном доме.
+            Здесь нет света и связи.
+            Но ты точно не один.
+        </p>
+
+        <button onclick="playGame()">ИГРАТЬ</button>
+
+    </div>
+
+
+    <div class="about">
+
+        <h2>ОБ ИГРЕ</h2>
+
+        <p>
+            «Тьма: Последняя ночь» — это небольшая хоррор-игра.
+            Твоя задача — выбраться из старого дома до того,
+            как тебя найдёт неизвестное существо.
+        </p>
+
+        <p>
+            Исследуй комнаты, ищи ключи и постарайся
+            не издавать слишком много шума.
+        </p>
+
+    </div>
+
+
+    <div class="monster">
+
+        <h2>НЕИЗВЕСТНЫЙ</h2>
+
+        <p>
+            Никто не знает, что находится в доме.
+            Иногда ты можешь услышать его шаги...
+        </p>
+
+        <p>👁️</p>
+
+    </div>
+
+
+    <footer>
+        Тьма: Последняя ночь © 2026
+    </footer>
+
+
+    <script>
+
+        function playGame() {
+            alert("Ты вошёл в дом...\n\nДверь закрылась.");
+        }
+
+    </script>
+
+</body>
+</html>
