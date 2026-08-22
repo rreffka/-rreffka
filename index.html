@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>10 СЛОВ</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Arial, sans-serif;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(135deg, #312e81, #9333ea);
+
+    color: white;
+}
+
+.game {
+    width: 94%;
+    max-width: 700px;
+
+    padding: 30px;
+
+    border-radius: 25px;
+
+    background: rgba(255,255,255,0.14);
+
+    backdrop-filter: blur(15px);
+
+    box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+}
+
+h1 {
+    text-align: center;
+    font-size: 42px;
+    margin: 0;
+}
+
+.subtitle {
+    text-align: center;
+    opacity: 0.8;
+    margin: 8px 0 25px;
+}
+
+#loading {
+    text-align: center;
+    padding: 30px;
+    font-size: 20px;
+}
+
+.card {
+    background: rgba(0,0,0,0.25);
+
+    padding: 25px;
+
+    border-radius: 18px;
+
+    text-align: center;
+}
+
+.main-word {
+    font-size: 42px;
+    font-weight: bold;
+
+    margin: 10px 0;
+}
+
+.letter {
+    color: #facc15;
+
+    font-size: 32px;
+
+    font-weight: bold;
+}
+
+.info {
+    text-align: center;
+
+    font-size: 20px;
+
+    margin: 20px 0 10px;
+}
+
+.progress {
+    height: 13px;
+
+    background: rgba(255,255,255,0.2);
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    margin-bottom: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+
+    background: #22c55e;
+
+    transition: 0.3s;
+}
+
+.input-box {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+
+    padding: 16px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 12px;
+
+    font-size: 18px;
+}
+
+button {
+    padding: 15px 22px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: #22c55e;
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.message {
+    min-height: 30px;
+
+    text-align: center;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    margin: 15px 0;
+}
+
+.words {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 10px;
+}
+
+.word {
+    padding: 12px;
+
+    background: rgba(255,255,255,0.1);
+
+    border-radius: 10px;
+}
+
+.stats {
+    display: flex;
+
+    justify-content: space-around;
+
+    margin-top: 20px;
+
+    font-size: 18px;
+}
+
+@media(max-width:600px) {
+
+    .input-box {
+        flex-direction: column;
+    }
+
+    .words {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .main-word {
+        font-size: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>🔤 10 СЛОВ</h1>
+
+<div class="subtitle">
+    Напиши 10 настоящих слов
+</div>
+
+<div id="loading">
+    📚 Загружаем словарь...
+</div>
+
+<div id="gameContent" style="display:none">
+
+    <div class="card">
+
+        <div>
+            Тебе дано слово:
+        </div>
+
+        <div
+            id="mainWord"
+            class="main-word">
+        </div>
+
+        <div>
+            Следующее слово должно начинаться
+            с буквы:
+
+            <span
+                id="letter"
+                class="letter">
+            </span>
+        </div>
+
+    </div>
+
+    <div class="info">
+
+        Раунд:
+        <b id="round">1</b>
+
+        &nbsp; | &nbsp;
+
+        Слов:
+        <b id="count">0</b>/10
+
+    </div>
+
+    <div class="progress">
+
+        <div
+            id="progress"
+            class="progress-fill">
+        </div>
+
+    </div>
+
+    <div class="input-box">
+
+        <input
+            id="answer"
+            type="text"
+            placeholder="Напиши слово..."
+            autocomplete="off">
+
+        <button
+            id="answerButton"
+            onclick="checkWord()">
+            ОТВЕТИТЬ
+        </button>
+
+    </div>
+
+    <div
+        id="message"
+        class="message">
+    </div>
+
+    <div
+        id="words"
+        class="words">
+    </div>
+
+    <div class="stats">
+
+        <div>
+            🏆 Очки:
+            <b id="score">0</b>
+        </div>
+
+        <div>
+            🔥 Серия:
+            <b id="streak">0</b>
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// ======================================================
+// АДРЕС БОЛЬШОГО СЛОВАРЯ
+// ======================================================
+
+const DICTIONARY_URL =
+"https://raw.githubusercontent.com/hingston/russian/master/100000-russian-words.txt";
+
+
+// ======================================================
+// ПЕРЕМЕННЫЕ
+// ======================================================
+
+let dictionary = new Set();
+
+let currentWord = "";
+
+let requiredLetter = "";
+
+let answers = [];
+
+let round = 1;
+
+let score = 0;
+
+let streak = 0;
+
+
+// ======================================================
+// СТАРТОВЫЕ СЛОВА
+// ======================================================
+
+const startWords = [
+    "машина",
+    "собака",
+    "книга",
+    "телефон",
+    "арбуз",
+    "школа",
+    "самолет",
+    "яблоко",
+    "компьютер",
+    "море",
+    "город",
+    "парк",
+    "река",
+    "дерево",
+    "цветок",
+    "велосипед",
+    "птица",
+    "кошка",
+    "дом",
+    "игрушка"
+];
+
+
+// ======================================================
+// НОРМАЛИЗАЦИЯ
+// ======================================================
+
+function normalize(word) {
+
+    return word
+        .toLowerCase()
+        .trim()
+        .replace(/ё/g, "ё")
+        .replace(/[^а-яё]/g, "");
+
+}
+
+
+// ======================================================
+// ПОСЛЕДНЯЯ БУКВА
+// ======================================================
+
+function getLastLetter(word) {
+
+    word = normalize(word);
+
+    let i = word.length - 1;
+
+    // Ь и Ъ не считаются отдельной буквой
+    while (
+        i > 0 &&
+        (
+            word[i] === "ь" ||
+            word[i] === "ъ"
+        )
+    ) {
+        i--;
+    }
+
+    return word[i];
+}
+
+
+// ======================================================
+// ЗАГРУЗКА СЛОВАРЯ
+// ======================================================
+
+async function loadDictionary() {
+
+    try {
+
+        const response =
+            await fetch(DICTIONARY_URL);
+
+        if (!response.ok) {
+            throw new Error(
+                "Не удалось загрузить словарь"
+            );
+        }
+
+        const text =
+            await response.text();
+
+        const words =
+            text.split(/\r?\n/);
+
+        for (let word of words) {
+
+            word = normalize(word);
+
+            // Только русские слова
+            if (
+                word.length >= 2 &&
+                /^[а-яё]+$/.test(word)
+            ) {
+
+                dictionary.add(word);
+
+            }
+
+        }
+
+        console.log(
+            "Слов загружено:",
+            dictionary.size
+        );
+
+        document.getElementById("loading")
+            .style.display = "none";
+
+        document.getElementById("gameContent")
+            .style.display = "block";
+
+        newRound();
+
+    }
+
+    catch(error) {
+
+        console.error(error);
+
+        document.getElementById("loading")
+            .innerHTML = `
+                ❌ Не удалось загрузить словарь.<br><br>
+                Проверь подключение к интернету
+                и обнови страницу.
+            `;
+    }
+}
+
+
+// ======================================================
+// НОВЫЙ РАУНД
+// ======================================================
+
+function newRound() {
+
+    answers = [];
+
+    currentWord =
+        startWords[
+            Math.floor(
+                Math.random() *
+                startWords.length
+            )
+        ];
+
+    requiredLetter =
+        getLastLetter(currentWord);
+
+    document.getElementById("mainWord")
+        .textContent = currentWord;
+
+    document.getElementById("letter")
+        .textContent =
+        requiredLetter.toUpperCase();
+
+    document.getElementById("round")
+        .textContent = round;
+
+    document.getElementById("count")
+        .textContent = "0";
+
+    document.getElementById("progress")
+        .style.width = "0%";
+
+    document.getElementById("words")
+        .innerHTML = "";
+
+    document.getElementById("message")
+        .textContent = "";
+
+    document.getElementById("answer")
+        .disabled = false;
+
+    document.getElementById("answerButton")
+        .disabled = false;
+
+    document.getElementById("answer")
+        .value = "";
+
+    document.getElementById("answer")
+        .focus();
+}
+
+
+// ======================================================
+// ПРОВЕРКА СЛОВА
+// ======================================================
+
+function checkWord() {
+
+    const input =
+        document.getElementById("answer");
+
+    const word =
+        normalize(input.value);
+
+
+    // Пустое поле
+
+    if (!word) {
+
+        showMessage(
+            "❌ Напиши слово!",
+            "#f87171"
+        );
+
+        return;
+    }
+
+
+    // Проверяем словарь
+
+    if (!dictionary.has(word)) {
+
+        showMessage(
+            "❌ Это слово не найдено в словаре!",
+            "#f87171"
+        );
+
+        input.select();
+
+        return;
+    }
+
+
+    // Проверяем первую букву
+
+    if (word[0] !== requiredLetter) {
+
+        showMessage(
+            "❌ Нужно слово на букву «" +
+            requiredLetter.toUpperCase() +
+            "»!",
+            "#f87171"
+        );
+
+        input.select();
+
+        return;
+    }
+
+
+    // Проверяем повтор
+
+    if (answers.includes(word)) {
+
+        showMessage(
+            "⚠️ Ты уже писал это слово!",
+            "#fbbf24"
+        );
+
+        input.select();
+
+        return;
+    }
+
+
+    // ==================================================
+    // ПРАВИЛЬНО
+    // ==================================================
+
+    answers.push(word);
+
+    score += 10;
+
+    streak++;
+
+
+    document.getElementById("score")
+        .textContent = score;
+
+    document.getElementById("streak")
+        .textContent = streak;
+
+
+    addWord(word);
+
+
+    document.getElementById("count")
+        .textContent = answers.length;
+
+
+    document.getElementById("progress")
+        .style.width =
+        (answers.length * 10) + "%";
+
+
+    input.value = "";
+
+
+    showMessage(
+        "✅ Правильно!",
+        "#4ade80"
+    );
+
+
+    // ==================================================
+    // 10 СЛОВ
+    // ==================================================
+
+    if (answers.length === 10) {
+
+        finishRound();
+
+    }
+}
+
+
+// ======================================================
+// ДОБАВИТЬ СЛОВО НА ЭКРАН
+// ======================================================
+
+function addWord(word) {
+
+    const div =
+        document.createElement("div");
+
+    div.className = "word";
+
+    div.innerHTML =
+        "<b>" +
+        answers.length +
+        ".</b> " +
+        word;
+
+    document.getElementById("words")
+        .appendChild(div);
+}
+
+
+// ======================================================
+// КОНЕЦ РАУНДА
+// ======================================================
+
+function finishRound() {
+
+    document.getElementById("answer")
+        .disabled = true;
+
+    document.getElementById("answerButton")
+        .disabled = true;
+
+    score += 50;
+
+    document.getElementById("score")
+        .textContent = score;
+
+    showMessage(
+        "🏆 10 СЛОВ! Следующий раунд...",
+        "#facc15"
+    );
+
+
+    setTimeout(function() {
+
+        round++;
+
+        newRound();
+
+    }, 1800);
+}
+
+
+// ======================================================
+// СООБЩЕНИЕ
+// ======================================================
+
+function showMessage(text, color) {
+
+    const message =
+        document.getElementById("message");
+
+    message.textContent = text;
+
+    message.style.color = color;
+}
+
+
+// ======================================================
+// ENTER
+// ======================================================
+
+document.getElementById("answer")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Enter") {
+                checkWord();
+            }
+
+        }
+    );
+
+
+// ======================================================
+// ЗАПУСК
+// ======================================================
+
+loadDictionary();
+
+</script>
+
+</body>
+</html>
